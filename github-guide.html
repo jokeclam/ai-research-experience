@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GitHub 中文入门指南：仓库、Git 基本命令、分支和 Pull Request。">
+  <title>GitHub 入门指南</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #5c6b78;
+      --line: #dce5e9;
+      --paper: #f5f8f7;
+      --card: #ffffff;
+      --green: #176b55;
+      --green-dark: #104d40;
+      --mint: #e0f3eb;
+      --blue: #27617c;
+      --code: #14252a;
+      --shadow: 0 18px 50px rgba(24, 53, 57, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--green); text-underline-offset: 3px; }
+    a:hover { color: var(--green-dark); }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: 1120px;
+      margin: auto;
+      padding: 18px 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: white; background: var(--green); font-size: 18px;
+    }
+    .topbar nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; }
+    .topbar nav a { color: var(--muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--green); }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      max-width: 1064px;
+      margin: 18px auto 36px;
+      padding: clamp(34px, 7vw, 76px);
+      border: 1px solid #d8e8df;
+      border-radius: 28px;
+      background: linear-gradient(130deg, #e6f5ed 0%, #f8fbf8 60%, #e8f1f5 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "GH"; position: absolute; right: 6%; top: 12%;
+      color: rgba(23, 107, 85, .07); font-size: clamp(100px, 19vw, 230px);
+      line-height: 1; font-weight: 850; letter-spacing: -.1em; pointer-events: none;
+    }
+    .eyebrow { margin: 0 0 12px; color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { position: relative; z-index: 1; max-width: 650px; margin: 0; font-size: clamp(38px, 7vw, 68px); line-height: 1.12; letter-spacing: -.055em; }
+    .hero-copy { position: relative; z-index: 1; max-width: 610px; margin: 22px 0 0; color: #40515b; font-size: clamp(16px, 2vw, 19px); }
+    .hero-pills { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+    .pill { padding: 5px 11px; border: 1px solid #bfdbce; border-radius: 999px; background: rgba(255,255,255,.65); color: #31574a; font-size: 13px; }
+    main { max-width: 1064px; margin: 0 auto; padding: 0 24px 70px; }
+    .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+    .mini-card, .section-card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 6px 24px rgba(28, 53, 57, .035); }
+    .mini-card { padding: 22px 24px; }
+    .mini-card h2 { margin: 0 0 7px; font-size: 17px; }
+    .mini-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .section-card { margin-top: 18px; padding: clamp(22px, 4vw, 36px); }
+    .section-head { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; }
+    .number { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--mint); color: var(--green); font-weight: 800; }
+    h2 { margin: 0; font-size: clamp(21px, 3vw, 27px); line-height: 1.3; letter-spacing: -.025em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .term-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .term { padding: 17px; border: 1px solid #e5ecec; border-radius: 13px; background: #fbfdfc; }
+    .term strong { display: block; margin-bottom: 5px; color: var(--green-dark); }
+    .term p { margin: 0; color: var(--muted); font-size: 14px; }
+    .steps { display: grid; gap: 10px; counter-reset: step; }
+    .step { display: grid; grid-template-columns: 35px 1fr; gap: 12px; align-items: start; padding: 13px 15px; border-radius: 12px; background: #f7faf9; }
+    .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; color: var(--green); background: var(--mint); font-size: 13px; font-weight: 800; }
+    .step strong { display: block; margin-bottom: 2px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+    .codebox { overflow: hidden; margin-top: 17px; border-radius: 14px; background: var(--code); color: #e5f4eb; }
+    .code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.1); color: #9fbab0; font-size: 12px; }
+    .copy { border: 1px solid #55766a; border-radius: 7px; padding: 4px 9px; color: #e5f4eb; background: transparent; cursor: pointer; font: inherit; }
+    .copy:hover { background: rgba(255,255,255,.1); }
+    pre { overflow-x: auto; margin: 0; padding: 17px; font: 13px/1.8 Consolas, "Cascadia Code", monospace; }
+    code { font-family: Consolas, "Cascadia Code", monospace; }
+    :not(pre) > code { padding: 2px 5px; border-radius: 5px; background: #edf3f1; color: #245744; font-size: .92em; }
+    .callout { margin-top: 16px; padding: 14px 16px; border-left: 3px solid #8dbda8; border-radius: 0 10px 10px 0; background: #f1f8f4; color: #40564c; font-size: 14px; }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0 4px; }
+    .flow-item { position: relative; padding: 14px 9px; border: 1px solid #e1e9e6; border-radius: 12px; text-align: center; background: #fbfdfc; }
+    .flow-item b { display: block; color: var(--green); font-size: 13px; }
+    .flow-item span { color: var(--muted); font-size: 12px; }
+    .flow-item:not(:last-child)::after { content: "→"; position: absolute; right: -12px; top: 26px; z-index: 1; color: #79958a; }
+    .warning { padding: 15px 17px; border: 1px solid #f0dfba; border-radius: 12px; background: #fffaf0; color: #6b5730; font-size: 14px; }
+    .warning strong { color: #624711; }
+    .resources { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; margin: 0; list-style: none; }
+    .resources a { display: block; height: 100%; padding: 15px 16px; border: 1px solid var(--line); border-radius: 11px; text-decoration: none; }
+    .resources a:hover { border-color: #9ac4af; background: #f8fcf9; }
+    .resources strong { display: block; margin-bottom: 2px; }
+    .resources span { color: var(--muted); font-size: 13px; }
+    footer { max-width: 1064px; margin: auto; padding: 0 24px 30px; color: #78868d; font-size: 12px; text-align: center; }
+    @media (max-width: 700px) {
+      .topbar { align-items: flex-start; padding: 15px 20px; }
+      .topbar nav { gap: 8px 13px; justify-content: flex-end; font-size: 12px; }
+      .hero { margin: 12px 14px 23px; padding: 34px 25px; border-radius: 20px; }
+      main { padding: 0 14px 45px; }
+      .intro-grid, .term-grid, .resources { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-item:not(:last-child)::after { content: "↓"; top: auto; bottom: -19px; right: calc(50% - 5px); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">⌘</span><span>GitHub 小指南</span></div>
+    <nav aria-label="页面导航">
+      <a href="#basics">认识 GitHub</a>
+      <a href="#daily">日常操作</a>
+      <a href="#branch">分支与 PR</a>
+      <a href="#help">继续学习</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">给第一次使用 GitHub 的你</p>
+    <h1>把每一次改动，<br>清楚地保存下来。</h1>
+    <p class="hero-copy">GitHub 是在线保存和协作管理代码的地方。你可以先在电脑上修改文件，再用 Git 把修改记录同步到 GitHub。</p>
+    <div class="hero-pills"><span class="pill">保存版本</span><span class="pill">协作审阅</span><span class="pill">随时同步</span></div>
+  </section>
+
+  <main>
+    <div class="intro-grid">
+      <article class="mini-card"><h2>Git 是什么？</h2><p>运行在电脑上的版本管理工具，负责记录文件的变化。</p></article>
+      <article class="mini-card"><h2>GitHub 是什么？</h2><p>托管 Git 仓库的网站，也提供代码协作和审阅功能。</p></article>
+    </div>
+
+    <section class="section-card" id="basics">
+      <div class="section-head"><span class="number">01</span><div><h2>先认识几个词</h2><p>理解这些概念，常见操作就容易记住了。</p></div></div>
+      <div class="term-grid">
+        <article class="term"><strong>仓库 Repository</strong><p>一个项目的文件和完整修改历史。你刚连接的 <code>ceshi2</code> 就是一个仓库。</p></article>
+        <article class="term"><strong>提交 Commit</strong><p>一次有说明的保存记录。提交保存在本地，不会自动上传。</p></article>
+        <article class="term"><strong>远程 Remote</strong><p>网络上的仓库地址。通常把 GitHub 上的仓库叫作 <code>origin</code>。</p></article>
+        <article class="term"><strong>分支 Branch</strong><p>一条独立的修改线。可以先在新分支工作，再决定是否合并。</p></article>
+        <article class="term"><strong>推送 Push</strong><p>把本地提交上传到 GitHub。</p></article>
+        <article class="term"><strong>拉取请求 Pull Request</strong><p>提出合并分支的请求，供自己或他人查看、讨论和审阅。</p></article>
+      </div>
+    </section>
+
+    <section class="section-card" id="daily">
+      <div class="section-head"><span class="number">02</span><div><h2>日常更新项目</h2><p>在仓库文件夹中打开终端，按这个顺序工作。</p></div></div>
+      <div class="steps">
+        <div class="step"><div><strong>查看现在的状态</strong><p>确认改了哪些文件、当前在哪个分支。</p></div></div>
+        <div class="step"><div><strong>编辑并检查文件</strong><p>在编辑器里修改代码或文档，然后查看变更。</p></div></div>
+        <div class="step"><div><strong>选中要保存的改动</strong><p>用 <code>git add</code> 把文件放进下一次提交。</p></div></div>
+        <div class="step"><div><strong>写清楚提交说明</strong><p>用 <code>git commit</code> 在本地创建一条记录。</p></div></div>
+        <div class="step"><div><strong>同步到 GitHub</strong><p>用 <code>git push</code> 上传提交。</p></div></div>
+      </div>
+      <div class="codebox">
+        <div class="code-head"><span>在 ceshi2 仓库中运行</span><button class="copy" type="button" data-copy="git status&#10;git add github-guide.html&#10;git commit -m &quot;Add GitHub usage guide&quot;&#10;git push">复制命令</button></div>
+        <pre><code>git status
+git add github-guide.html
+git commit -m "Add GitHub usage guide"
+git push</code></pre>
+      </div>
+      <div class="callout"><strong>记住：</strong><code>add</code> 选择改动，<code>commit</code> 保存到本地历史，<code>push</code> 上传到远程仓库。提交前可用 <code>git status</code> 检查状态。</div>
+    </section>
+
+    <section class="section-card" id="branch">
+      <div class="section-head"><span class="number">03</span><div><h2>用分支安全地尝试修改</h2><p>适合新功能、较大的改动，或需要别人审阅的工作。</p></div></div>
+      <div class="flow" aria-label="分支协作流程">
+        <div class="flow-item"><b>创建分支</b><span>独立开展修改</span></div>
+        <div class="flow-item"><b>编辑和提交</b><span>记录变更</span></div>
+        <div class="flow-item"><b>推送分支</b><span>上传到 GitHub</span></div>
+        <div class="flow-item"><b>创建 PR</b><span>请求审阅和合并</span></div>
+        <div class="flow-item"><b>合并</b><span>变更进入主分支</span></div>
+      </div>
+      <div class="codebox">
+        <div class="code-head"><span>命令行流程示例</span><button class="copy" type="button" data-copy="git switch -c add-guide&#10;git add github-guide.html&#10;git commit -m &quot;Add GitHub usage guide&quot;&#10;git push -u origin add-guide">复制命令</button></div>
+        <pre><code>git switch -c add-guide
+git add github-guide.html
+git commit -m "Add GitHub usage guide"
+git push -u origin add-guide</code></pre>
+      </div>
+      <p style="margin:16px 0 0;color:var(--muted);font-size:14px">推送后，到 GitHub 仓库页面打开 Pull requests，创建一个 PR。写明改了什么、为什么改，检查内容后再合并。</p>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head"><span class="number">04</span><div><h2>同步别人已经推送的内容</h2><p>开始新一轮工作前，通常先更新本地主分支。</p></div></div>
+      <div class="codebox">
+        <div class="code-head"><span>获取 GitHub 上最新的 main 分支内容</span><button class="copy" type="button" data-copy="git switch main&#10;git pull">复制命令</button></div>
+        <pre><code>git switch main
+git pull</code></pre>
+      </div>
+      <div class="callout">如果 Git 提示有冲突，表示同一处内容在两边都被修改了。打开提示的文件，选择要保留的内容，再按提示完成提交。</div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head"><span class="number">05</span><div><h2>几件值得养成的习惯</h2><p>让仓库更容易理解，也更安全。</p></div></div>
+      <div class="warning"><strong>不要提交密码、访问令牌或私钥。</strong>把它们放进仓库可能会暴露账号或服务权限。HTTPS 命令行认证可以使用 Git Credential Manager 或个人访问令牌；令牌要像密码一样保管。</div>
+      <div class="term-grid" style="margin-top:12px">
+        <article class="term"><strong>一次提交聚焦一件事</strong><p>小而清晰的提交更方便查找和撤销。</p></article>
+        <article class="term"><strong>提交说明写具体</strong><p>例如“修正首页标题”，比“更新”更有帮助。</p></article>
+        <article class="term"><strong>推送前先检查</strong><p>用 <code>git status</code> 和 <code>git diff</code> 看看将上传哪些内容。</p></article>
+      </div>
+    </section>
+
+    <section class="section-card" id="help">
+      <div class="section-head"><span class="number">06</span><div><h2>继续学习</h2><p>以下链接来自 GitHub 官方文档。</p></div></div>
+      <ul class="resources">
+        <li><a href="https://docs.github.com/en/get-started/using-github/hello-world" target="_blank" rel="noreferrer"><strong>Hello World 入门练习 ↗</strong><span>通过创建仓库、分支和 PR 熟悉 GitHub。</span></a></li>
+        <li><a href="https://docs.github.com/en/pull-requests/get-started/pull-request-quickstart" target="_blank" rel="noreferrer"><strong>Pull Request 快速入门 ↗</strong><span>学习提出修改、审阅并合并变更。</span></a></li>
+        <li><a href="https://docs.github.com/en/get-started/git-basics/about-remote-repositories" target="_blank" rel="noreferrer"><strong>远程仓库说明 ↗</strong><span>了解 clone、fetch、pull 和 push。</span></a></li>
+        <li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github" target="_blank" rel="noreferrer"><strong>GitHub 身份验证 ↗</strong><span>了解 HTTPS、SSH 和命令行登录方式。</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>GitHub 入门指南 · 可用浏览器直接打开此 HTML 文件</footer>
+  <script>
+    document.querySelectorAll(".copy").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const original = button.textContent;
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy.replaceAll("&#10;", "\n"));
+          button.textContent = "已复制";
+          window.setTimeout(() => { button.textContent = original; }, 1500);
+        } catch {
+          button.textContent = "请手动复制";
+          window.setTimeout(() => { button.textContent = original; }, 1800);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
